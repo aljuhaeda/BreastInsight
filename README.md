@@ -17,7 +17,7 @@ A Convolutional Neural Network that classifies breast ultrasound images into thr
 **Approach.**
 
 1. Loaded the BUSI (Breast Ultrasound Images) dataset — three classes: normal, benign, malignant — **excluding the segmentation masks** (see below).
-2. Applied image preprocessing — resizing, normalization, and data augmentation to reduce overfitting on the small dataset.
+2. Applied image preprocessing — resizing and normalization (pixel rescaling); dropout (0.5) is the only regularization against overfitting on the small dataset. No data augmentation is used.
 3. Trained a 3-layer Convolutional Neural Network with dropout and evaluated on a 20% validation split (the same split early stopping monitors, so it is not an untouched test set).
 4. Evaluated with accuracy, confusion matrix, and per-class recall (recall matters most for the malignant class).
 
@@ -107,7 +107,7 @@ print(class_names[np.argmax(pred)])
 
 ## Limitations
 
-- **Small, imbalanced dataset (780 images: 437 benign / 210 malignant / 133 normal)** — augmentation helps but generalization to different imaging equipment or populations is not guaranteed. The class imbalance shows up directly in the results: normal-class recall is only 0.14, meaning the model rarely identifies a normal scan correctly.
+- **Small, imbalanced dataset (780 images: 437 benign / 210 malignant / 133 normal)** — no augmentation is used, and generalization to different imaging equipment or populations is not guaranteed. The class imbalance shows up directly in the results: normal-class recall is only 0.14, meaning the model rarely identifies a normal scan correctly.
 - **Malignant recall (0.47) is not screening-grade.** The model misses over half of malignant cases in validation — nowhere near sufficient for any real triage use.
 - **Not for clinical use** — this is a research/educational project. Any real-world screening decision requires validation on much larger, multi-site datasets and regulatory approval.
 - **`model.fix/` is the pre-fix checkpoint, not an alternate/backup model.** Git history shows it was committed before the mask-contamination and label-shuffle fix (see Data Integrity Fix above) and was never retrained afterward — it holds weights from the original run trained on the mixed masks+images set. Use `BreastInsight.h5` for inference; `model.fix/` is kept only for reference and will silently give invalid predictions if loaded.
