@@ -6,7 +6,7 @@ import tensorflow as tf
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(HERE, "BreastInsight.h5")
+MODEL_PATH = os.path.join(HERE, "BreastInsight_v2.h5")
 CLASS_NAMES = ["benign", "malignant", "normal"]
 
 st.set_page_config(page_title="BreastInsight", page_icon="🩻", layout="centered")
@@ -27,8 +27,8 @@ st.markdown(
 
 st.error(
     "⚠️ **Not for clinical use.** This is a research/educational demo, not a diagnostic tool. "
-    "It reaches 69.2% validation accuracy and misses over half of malignant cases in testing "
-    "(malignant recall 0.47) — see **Model Performance** below before reading anything into "
+    "In cross-validation its training method reached 77% accuracy, missed about 1 in 7 malignant "
+    "scans, and was wrong in about 1 in 3 of its malignant calls — see **Model Performance** below before reading anything into "
     "a single prediction.",
     icon="⚠️",
 )
@@ -39,7 +39,7 @@ if uploaded is not None:
     img = Image.open(uploaded).convert("RGB").resize((224, 224))
     st.image(img, caption="Uploaded image", width=300)
 
-    # Model's first layer is Rescaling(1./255) -- feed raw 0-255 pixels, do not pre-normalize.
+    # The model rescales internally -- feed raw 0-255 pixels, do not pre-normalize.
     x = np.expand_dims(np.array(img), axis=0)
     pred = model.predict(x, verbose=0)[0]
     probs = tf.nn.softmax(pred).numpy()
@@ -54,18 +54,18 @@ st.divider()
 st.subheader("Model Performance")
 st.markdown(
     """
-Evaluated on the validation split (156 images, 20%), which early stopping also monitored, so not an untouched test set:
+5-fold cross-validation on 762 images, with detected copies of a scan kept on one side of every split:
 
 | Metric | Value |
 |---|---|
-| Overall accuracy | 69.2% |
-| Benign recall | 0.91 |
-| Malignant recall | 0.47 |
-| Normal recall | 0.14 |
+| Overall accuracy | 77.0% |
+| Benign recall | 73.1% |
+| Malignant recall | 85.3% |
+| Normal recall | 77.1% |
 
-Small, imbalanced training set (780 images: 437 benign / 210 malignant / 133 normal) — the
-model is reliable on benign cases but misses over half of malignant cases and struggles badly
-on normal scans. See the [repo](https://github.com/aljuhaeda/BreastInsight) for the full
-data-integrity fix history behind these numbers.
+The dataset is small and comes from one source, and results on other equipment or patients are
+unknown. The figures describe the training method, not this exact model file, which
+learned from most of these images: a BUSI scan uploaded here will look better than a new one. See the [repo](https://github.com/aljuhaeda/BreastInsight) for the full
+method and data-integrity history behind these numbers.
 """
 )
