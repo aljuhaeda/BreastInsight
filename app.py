@@ -13,11 +13,11 @@ st.set_page_config(page_title="BreastInsight", page_icon="🩻", layout="centere
 
 
 @st.cache_resource
-def load_model():
-    return tf.keras.models.load_model(MODEL_PATH)
+def load_model(path):  # path is part of the cache key: a new model file must not reuse the old one
+    return tf.keras.models.load_model(path)
 
 
-model = load_model()
+model = load_model(MODEL_PATH)
 
 st.title("🩻 BreastInsight")
 st.markdown(
