@@ -25,6 +25,7 @@ Version 2 is on `main` and on GitHub (`9bc3ad1`, checked 2027-01-01). The live a
 - **Version 2 (merged to `main` 2026-12-31).** `evaluate_v2.py` groups near-identical scans (319 of 780 images have a twin; 18 images dropped for conflicting labels) and runs 5-fold cross-validation. EfficientNetV2-B0 against the original CNN retrained on the same folds: malignant recall 85.3% vs 58.3%, normal 77.1% vs 18.3%, benign 73.1% vs 82.0%, accuracy 77.0% vs 64.7% (`results_v2.json`). `app.py` loads `BreastInsight_v2.h5`. An Opus review recomputed the figures from the fold predictions; it found a few cropped or marked copies still crossing folds, and scoring without 58 suspect images gave accuracy 76.4%, malignant 84.8%, normal 76.7%. The version 1 figures below come from a random split that ignored the twins.
 
 ## In progress
+- 2027-01-01: `certifi` 2026.7.22 → 2026.10.18 (critical Dependabot alert). Two alerts stay open because no fix exists: `bleach`, and `pillow` CVE-2026-137940 (ImageMath, unused here).
 - 2027-01-01 (live; on the real URL a 16-bit PNG is refused and an 8-bit one predicts): `pillow` 12.3.0 → 13.0.0 (security), `streamlit` pinned to 1.69.0, uploads limited to 8-bit PNG/JPEG with an error message for anything else (16-bit scans were clipped to white and still got a label), `v2_folds/` committed so the version 2 figures can be recomputed from a clone.
 
 ## Known issues / honest limitations

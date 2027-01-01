@@ -95,7 +95,7 @@ cd BreastInsight
 pip install -r requirements.txt
 ```
 
-`requirements.txt` is a pinned freeze of the exact environment (Python 3.11) that the 69.2% accuracy claim was independently reproduced in — see PROGRESS.md's verification log. Version 2 ran in the same environment. Since then only security updates were made (Pillow, urllib3) and Streamlit was pinned.
+`requirements.txt` is a pinned freeze of the exact environment (Python 3.11) that the 69.2% accuracy claim was independently reproduced in — see PROGRESS.md's verification log. Version 2 ran in the same environment. Since then only security updates were made (Pillow, urllib3, certifi) and Streamlit was pinned.
 
 **3. Download the dataset**
 
