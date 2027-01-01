@@ -1,7 +1,7 @@
 # BreastInsight — Progress
 
 ## Status
-Deployed, verified. Live demo: [breastinsight-aljuhaeda.streamlit.app](https://breastinsight-aljuhaeda.streamlit.app)
+Version 2 is on `main` and on GitHub (`9bc3ad1`, checked 2027-01-01). The live app was not re-checked. Live demo: [breastinsight-aljuhaeda.streamlit.app](https://breastinsight-aljuhaeda.streamlit.app)
 
 ## Done
 - 3-layer CNN classifying breast ultrasound images (BUSI dataset) into
@@ -22,15 +22,16 @@ Deployed, verified. Live demo: [breastinsight-aljuhaeda.streamlit.app](https://b
 - Fixed a double-normalization bug in the README's inference code
   snippet (model's first layer already rescales 0-255 input).
 - README explicitly states "not for clinical use."
-
-## In progress
 - **Version 2 (merged to `main` 2026-12-31).** `evaluate_v2.py` groups near-identical scans (319 of 780 images have a twin; 18 images dropped for conflicting labels) and runs 5-fold cross-validation. EfficientNetV2-B0 against the original CNN retrained on the same folds: malignant recall 85.3% vs 58.3%, normal 77.1% vs 18.3%, benign 73.1% vs 82.0%, accuracy 77.0% vs 64.7% (`results_v2.json`). `app.py` loads `BreastInsight_v2.h5`. An Opus review recomputed the figures from the fold predictions; it found a few cropped or marked copies still crossing folds, and scoring without 58 suspect images gave accuracy 76.4%, malignant 84.8%, normal 76.7%. The version 1 figures below come from a random split that ignored the twins.
 
+## In progress
+- 2027-01-01 (not pushed yet): `pillow` 12.3.0 → 13.0.0 (security), `streamlit` pinned to 1.69.0, uploads limited to 8-bit PNG/JPEG with an error message for anything else (16-bit scans were clipped to white and still got a label), `v2_folds/` committed so the version 2 figures can be recomputed from a clone.
+
 ## Known issues / honest limitations
-- Malignant recall (0.47) is not screening-grade — misses over half of
-  malignant cases in validation. Stated plainly in README, not hidden.
+- Version 2 malignant recall (85.3%) is not screening-grade, and about 1 in 3 of its malignant calls are wrong (`results_v2.json`).
+- `pillow` 13.0.0 still has `CVE-2026-137940` (ImageMath, no fixed release on 2027-01-01); the app does not use ImageMath.
 - Small, imbalanced dataset (780 images: 437 benign / 210 malignant /
-  133 normal) — normal-class recall is only 0.14 as a direct result.
+  133 normal); version 1 normal-class recall was 0.14.
 - Not validated on multi-site data or different imaging equipment.
 
 ## Verification log
@@ -64,7 +65,8 @@ Deployed, verified. Live demo: [breastinsight-aljuhaeda.streamlit.app](https://b
 
 ## Next up
 - 2026-10-10: `urllib3` pin 2.7.0 → 2.8.0 (PYSEC-2026-4175/6/7, workspace audit F5). Resolves cleanly against `requests`/`kaggle` in a pip dry-run; committed as `e830da9`, and `main` == `origin/main` as of 2026-11-03 (so it is on GitHub). The Streamlit Cloud rebuild is the real test and the live app has not been re-checked: confirm it boots.
-- Otherwise nothing outstanding.
+- After the uncommitted changes go live, confirm the app boots with the new `pillow` and `streamlit` pins.
+- 2027-01-01 checks: Python 3.11 venv rebuilt from `requirements.txt` with uv. AppTest (uploader stubbed): a BUSI scan and a JPEG predict; text, empty, truncated, GIF, TIFF and oversized files show the error. Headless `streamlit run` health `ok`. From `v2_folds/`, `evaluate_v2.py --summary` (output written outside the repo, `clean_dataset/` present) matched `results_v2.json` with no differences; accuracy, recalls and confusion matrices also follow from the fold files alone. The files hold test indices, true labels and model scores; Kaggle lists the dataset as CC0.
 
 ## Verification log (continued)
 - 2026-07-28: fresh audit found `git log -- model.fix` shows that

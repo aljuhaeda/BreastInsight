@@ -2,5 +2,4 @@
 Dataset_BUSI_with_GT/
 clean_dataset/
 model.fix/
-v2_folds/
 __pycache__/

@@ -32,7 +32,7 @@ numpy==2.4.6
 opt_einsum==3.4.0
 optree==0.19.1
 packaging==26.2
-pillow==12.3.0
+pillow==13.0.0
 platformdirs==4.11.0
 protobuf==7.35.1
 Pygments==2.20.0
@@ -47,7 +47,7 @@ rpds-py==2026.6.3
 scikit-learn==1.9.0
 scipy==1.17.1
 six==1.17.0
-streamlit
+streamlit==1.69.0
 tensorflow==2.21.0
 termcolor==3.3.0
 text-unidecode==1.3

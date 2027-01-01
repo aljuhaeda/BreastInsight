@@ -35,8 +35,17 @@ st.error(
 
 uploaded = st.file_uploader("Upload a breast ultrasound image", type=["png", "jpg", "jpeg"])
 
+img = None
 if uploaded is not None:
-    img = Image.open(uploaded).convert("RGB").resize((224, 224))
+    try:
+        raw = Image.open(uploaded, formats=["PNG", "JPEG"])
+        if raw.mode[0] in "IF":  # 16/32-bit: convert("RGB") clips it to white and a label would still show
+            raise ValueError("unsupported bit depth")
+        img = raw.convert("RGB").resize((224, 224))
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):  # Pillow raises all four on bad files
+        st.error("This file could not be read as a PNG or JPEG image. It may be corrupted, another format, or 16-bit (only 8-bit images work).")
+
+if img is not None:
     st.image(img, caption="Uploaded image", width=300)
 
     # The model rescales internally -- feed raw 0-255 pixels, do not pre-normalize.
